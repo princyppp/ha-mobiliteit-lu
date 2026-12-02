@@ -2,8 +2,6 @@
 
 Affiche les **prochains départs de bus, tram et train** du Luxembourg dans Home Assistant, grâce à l'API ouverte de [mobiliteit.lu](https://data.public.lu/en/datasets/api-mobiliteit-lu/).
 
-> ⚠️ Projet en cours de développement (v0.1.0) : non encore testé avec une clé réelle.
-
 *Shows the next bus, tram and train departures in Luxembourg using the open mobiliteit.lu API. Configuration is done entirely in the UI. Early development, not yet tested against the live API.*
 
 ## Fonctionnalités
@@ -33,11 +31,11 @@ Exemple provisoire de carte Markdown (à adapter au nom de votre capteur) :
 type: markdown
 title: Départs
 content: >-
-  {% for d in state_attr('sensor.weimershof_joseph_hackin_prochain_depart', 'departures') %}
-  - **{{ d.line }}** → {{ d.direction }} :
-  {{ as_timestamp(d.departure_time) | timestamp_custom('%H:%M') }}
-  {%- if d.delay_minutes %} (+{{ d.delay_minutes }} min){% endif %}
-  {%- if d.cancelled %} ❌ supprimé{% endif %}
+  {% set deps = state_attr('sensor.VOTRE_ARRET_prochain_depart', 'departures') or [] %}
+  | Ligne | Direction | Départ | Dans | État |
+  |:--|:--|:--|--:|:--|
+  {% for d in deps -%}
+  | **{{ d.line }}** | {{ d.direction }} | {{ as_timestamp(d.departure_time) | timestamp_custom('%H:%M') }} | {{ ((as_timestamp(d.departure_time) - now().timestamp()) / 60) | round(0) | int }} min | {% if d.cancelled %}❌ supprimé{% elif d.delay_minutes %}⚠️ +{{ d.delay_minutes }} min{% else %}✅{% endif %} |
   {% endfor %}
 ```
 
