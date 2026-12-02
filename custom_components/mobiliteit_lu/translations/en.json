@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mobiliteit.lu",
-        "description": "Enter your access key and a stop name. Leave the search empty to list stops near your Home Assistant location.",
+        "description": "Enter your access key and (part of) a stop name. The first search downloads the list of stops and may take a few seconds. Leave the field empty to list stops near your Home Assistant home location.",
         "data": {
           "api_key": "Access key (accessId)",
           "query": "Stop name (optional)"
@@ -38,7 +38,7 @@
     "error": {
       "invalid_auth": "Access key rejected.",
       "cannot_connect": "Unable to reach the mobiliteit.lu API.",
-      "no_stops": "No stop found.",
+      "no_stops": "No stop found. With an empty field, check your Home Assistant home location.",
       "unknown": "Unexpected API error."
     },
     "abort": {
@@ -62,7 +62,7 @@
     "error": {
       "invalid_auth": "Access key rejected.",
       "cannot_connect": "Unable to reach the mobiliteit.lu API.",
-      "no_stops": "No stop found.",
+      "no_stops": "No stop found. With an empty field, check your Home Assistant home location.",
       "unknown": "Unexpected API error."
     }
   },

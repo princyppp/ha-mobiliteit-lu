@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from typing import Any
 
 import voluptuous as vol
@@ -38,6 +39,7 @@ from .api import (
     MobiliteitError,
     Stop,
     api_language,
+    filter_stops,
 )
 from .const import (
     CONF_CATEGORIES,
@@ -57,6 +59,7 @@ from .const import (
     MAX_STOP_RESULTS,
     MIN_SCAN_INTERVAL,
     NEARBY_RADIUS_M,
+    STOPS_CACHE_TTL,
 )
 
 
@@ -155,6 +158,16 @@ class MobiliteitConfigFlow(ConfigFlow, domain=DOMAIN):
             api_language(self.hass.config.language),
         )
 
+    async def _all_stops(self, client: MobiliteitClient) -> list[Stop]:
+        """All stops of the country, cached for a day (the download is ~12 MB)."""
+        cache = self.hass.data.setdefault(DOMAIN, {})
+        cached = cache.get("stops")
+        if cached and time.monotonic() - cached[0] < STOPS_CACHE_TTL:
+            return cached[1]
+        stops = await client.all_stops()
+        cache["stops"] = (time.monotonic(), stops)
+        return stops
+
     # --- Step 1: access key + search -------------------------------------
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -167,7 +180,9 @@ class MobiliteitConfigFlow(ConfigFlow, domain=DOMAIN):
             client = self._client(self._api_key)
             try:
                 if query:
-                    stops = await client.search_stops(query, MAX_STOP_RESULTS)
+                    stops = filter_stops(
+                        await self._all_stops(client), query, MAX_STOP_RESULTS
+                    )
                 else:
                     stops = await client.nearby_stops(
                         self.hass.config.latitude,

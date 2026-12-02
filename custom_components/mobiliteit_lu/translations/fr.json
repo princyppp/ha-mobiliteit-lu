@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mobiliteit.lu",
-        "description": "Saisissez votre clé d'accès et le nom d'un arrêt. Laissez la recherche vide pour lister les arrêts proches de votre domicile Home Assistant.",
+        "description": "Saisissez votre clé d'accès et le nom (ou une partie du nom) d'un arrêt. La première recherche télécharge la liste des arrêts et peut prendre quelques secondes. Laissez le champ vide pour lister les arrêts proches de votre domicile Home Assistant.",
         "data": {
           "api_key": "Clé d'accès (accessId)",
           "query": "Nom de l'arrêt (optionnel)"
@@ -38,7 +38,7 @@
     "error": {
       "invalid_auth": "Clé d'accès refusée.",
       "cannot_connect": "Impossible de joindre l'API mobiliteit.lu.",
-      "no_stops": "Aucun arrêt trouvé.",
+      "no_stops": "Aucun arrêt trouvé. Avec un champ vide, vérifiez la position de votre domicile dans Home Assistant.",
       "unknown": "Erreur inattendue de l'API."
     },
     "abort": {
@@ -62,7 +62,7 @@
     "error": {
       "invalid_auth": "Clé d'accès refusée.",
       "cannot_connect": "Impossible de joindre l'API mobiliteit.lu.",
-      "no_stops": "Aucun arrêt trouvé.",
+      "no_stops": "Aucun arrêt trouvé. Avec un champ vide, vérifiez la position de votre domicile dans Home Assistant.",
       "unknown": "Erreur inattendue de l'API."
     }
   },

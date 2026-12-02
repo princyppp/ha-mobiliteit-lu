@@ -31,3 +31,14 @@ DISCOVERY_MAX_JOURNEYS = 150
 
 NEARBY_RADIUS_M = 1500
 MAX_STOP_RESULTS = 40
+
+# The dataset only exposes `location.nearbystops` and `departureBoard`
+# (there is no `location.name`). Stop search by name is therefore done locally
+# on the full list of stops, downloaded with one big nearbystops request.
+STOP_TYPE = "SE"  # "S" returns nothing on this API
+ALL_STOPS_LAT = 49.77723
+ALL_STOPS_LON = 6.09528
+ALL_STOPS_RADIUS_M = 100000
+ALL_STOPS_MAX = 5000
+ALL_STOPS_TIMEOUT = 120  # seconds (the answer is ~12 MB)
+STOPS_CACHE_TTL = 24 * 3600  # seconds

@@ -6,11 +6,20 @@ from dataclasses import dataclass, field
 from datetime import datetime
 import logging
 from typing import Any
+import unicodedata
 from zoneinfo import ZoneInfo
 
 import aiohttp
 
-from .const import API_BASE_URL
+from .const import (
+    ALL_STOPS_LAT,
+    ALL_STOPS_LON,
+    ALL_STOPS_MAX,
+    ALL_STOPS_RADIUS_M,
+    ALL_STOPS_TIMEOUT,
+    API_BASE_URL,
+    STOP_TYPE,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -88,6 +97,22 @@ def group_stops(raw_stops: list[dict[str, Any]]) -> list[Stop]:
         Stop(stop_id=sid, name=val["name"], categories=tuple(val["cats"]))
         for sid, val in grouped.items()
     ]
+
+
+def _normalise(text: str) -> str:
+    """Lower-case and strip accents so that 'Pétange' matches 'petange'."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+
+
+def filter_stops(stops: list[Stop], query: str, limit: int = 40) -> list[Stop]:
+    """Keep the stops whose name contains every word of the query."""
+    words = _normalise(query).replace(",", " ").split()
+    if not words:
+        return []
+    matches = [s for s in stops if all(w in _normalise(s.name) for w in words)]
+    matches.sort(key=lambda s: _normalise(s.name))
+    return matches[:limit]
 
 
 @dataclass
@@ -183,7 +208,12 @@ class MobiliteitClient:
         self._api_key = api_key
         self._language = language
 
-    async def _get(self, endpoint: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def _get(
+        self,
+        endpoint: str,
+        params: dict[str, Any],
+        timeout: aiohttp.ClientTimeout = REQUEST_TIMEOUT,
+    ) -> dict[str, Any]:
         query = {
             "accessId": self._api_key,
             "format": "json",
@@ -193,11 +223,13 @@ class MobiliteitClient:
         # Never log the URL or the exception text: they contain the access key.
         try:
             async with self._session.get(
-                f"{API_BASE_URL}/{endpoint}", params=query, timeout=REQUEST_TIMEOUT
+                f"{API_BASE_URL}/{endpoint}", params=query, timeout=timeout
             ) as resp:
                 if resp.status in (401, 403):
+                    _LOGGER.warning("%s: HTTP %s (access key rejected)", endpoint, resp.status)
                     raise MobiliteitAuthError("Access key rejected")
                 if resp.status >= 400:
+                    _LOGGER.warning("%s: HTTP %s", endpoint, resp.status)
                     raise MobiliteitApiError(f"HTTP error {resp.status}")
                 data = await resp.json(content_type=None)
         except MobiliteitError:
@@ -205,11 +237,16 @@ class MobiliteitClient:
         except (aiohttp.ClientError, TimeoutError):
             raise MobiliteitConnectionError("Unable to reach the API") from None
         except ValueError:
+            _LOGGER.warning("%s: the answer is not valid JSON", endpoint)
             raise MobiliteitApiError("Invalid JSON received") from None
 
         if not isinstance(data, dict):
             return {}
         if code := data.get("errorCode"):
+            # Safe to log: the API error never contains the access key.
+            _LOGGER.warning(
+                "%s: API error %s - %s", endpoint, code, data.get("errorText", "")
+            )
             if code in NO_RESULT_CODES:
                 return {}
             if "AUTH" in str(code).upper():
@@ -225,17 +262,6 @@ class MobiliteitClient:
             if "StopLocation" in item
         ]
 
-    async def search_stops(self, query: str, max_results: int = 40) -> list[Stop]:
-        """Search stops by name (location.name).
-
-        NOTE: parameter names for this endpoint come from the HAFAS standard;
-        its WADL was not provided, so validate with a real key.
-        """
-        data = await self._get(
-            "location.name", {"input": query, "type": "S", "maxNo": max_results}
-        )
-        return group_stops(self._stop_locations(data))
-
     async def nearby_stops(
         self, lat: float, lon: float, radius: int = 1500, max_results: int = 60
     ) -> list[Stop]:
@@ -247,8 +273,23 @@ class MobiliteitClient:
                 "originCoordLong": lon,
                 "r": radius,
                 "maxNo": max_results,
-                "type": "S",
+                "type": STOP_TYPE,
             },
+        )
+        return group_stops(self._stop_locations(data))
+
+    async def all_stops(self) -> list[Stop]:
+        """Download every stop of the country (one big call, about 12 MB)."""
+        data = await self._get(
+            "location.nearbystops",
+            {
+                "originCoordLat": ALL_STOPS_LAT,
+                "originCoordLong": ALL_STOPS_LON,
+                "r": ALL_STOPS_RADIUS_M,
+                "maxNo": ALL_STOPS_MAX,
+                "type": STOP_TYPE,
+            },
+            timeout=aiohttp.ClientTimeout(total=ALL_STOPS_TIMEOUT),
         )
         return group_stops(self._stop_locations(data))
 
