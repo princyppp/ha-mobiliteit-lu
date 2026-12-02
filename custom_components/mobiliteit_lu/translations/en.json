@@ -1,0 +1,76 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mobiliteit.lu",
+        "description": "Enter your access key and a stop name. Leave the search empty to list stops near your Home Assistant location.",
+        "data": {
+          "api_key": "Access key (accessId)",
+          "query": "Stop name (optional)"
+        }
+      },
+      "stop": {
+        "title": "Choose the stop",
+        "data": {
+          "stop_id": "Stop"
+        }
+      },
+      "filters": {
+        "title": "Filter departures",
+        "description": "Leave transport types, lines and directions empty to show everything.",
+        "data": {
+          "name": "Name",
+          "categories": "Transport types",
+          "lines": "Lines",
+          "directions": "Directions",
+          "count": "Number of departures to show",
+          "scan_interval": "Refresh interval (seconds)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Access key needs updating",
+        "description": "The access key was rejected. Enter a new key.",
+        "data": {
+          "api_key": "Access key (accessId)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Access key rejected.",
+      "cannot_connect": "Unable to reach the mobiliteit.lu API.",
+      "no_stops": "No stop found.",
+      "unknown": "Unexpected API error."
+    },
+    "abort": {
+      "reauth_successful": "Access key updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filter departures",
+        "description": "Leave transport types, lines and directions empty to show everything.",
+        "data": {
+          "categories": "Transport types",
+          "lines": "Lines",
+          "directions": "Directions",
+          "count": "Number of departures to show",
+          "scan_interval": "Refresh interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Access key rejected.",
+      "cannot_connect": "Unable to reach the mobiliteit.lu API.",
+      "no_stops": "No stop found.",
+      "unknown": "Unexpected API error."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_departure": {
+        "name": "Next departure"
+      }
+    }
+  }
+}

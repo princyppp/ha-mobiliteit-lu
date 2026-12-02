@@ -1,0 +1,76 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mobiliteit.lu",
+        "description": "Saisissez votre clé d'accès et le nom d'un arrêt. Laissez la recherche vide pour lister les arrêts proches de votre domicile Home Assistant.",
+        "data": {
+          "api_key": "Clé d'accès (accessId)",
+          "query": "Nom de l'arrêt (optionnel)"
+        }
+      },
+      "stop": {
+        "title": "Choisir l'arrêt",
+        "data": {
+          "stop_id": "Arrêt"
+        }
+      },
+      "filters": {
+        "title": "Filtrer les départs",
+        "description": "Laissez les types, lignes et directions vides pour tout afficher.",
+        "data": {
+          "name": "Nom",
+          "categories": "Types de transport",
+          "lines": "Lignes",
+          "directions": "Directions",
+          "count": "Nombre de départs à afficher",
+          "scan_interval": "Intervalle de rafraîchissement (secondes)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Clé d'accès à renouveler",
+        "description": "La clé d'accès a été refusée. Saisissez une nouvelle clé.",
+        "data": {
+          "api_key": "Clé d'accès (accessId)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Clé d'accès refusée.",
+      "cannot_connect": "Impossible de joindre l'API mobiliteit.lu.",
+      "no_stops": "Aucun arrêt trouvé.",
+      "unknown": "Erreur inattendue de l'API."
+    },
+    "abort": {
+      "reauth_successful": "Clé d'accès mise à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Filtrer les départs",
+        "description": "Laissez les types, lignes et directions vides pour tout afficher.",
+        "data": {
+          "categories": "Types de transport",
+          "lines": "Lignes",
+          "directions": "Directions",
+          "count": "Nombre de départs à afficher",
+          "scan_interval": "Intervalle de rafraîchissement (secondes)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Clé d'accès refusée.",
+      "cannot_connect": "Impossible de joindre l'API mobiliteit.lu.",
+      "no_stops": "Aucun arrêt trouvé.",
+      "unknown": "Erreur inattendue de l'API."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_departure": {
+        "name": "Prochain départ"
+      }
+    }
+  }
+}
