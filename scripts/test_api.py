@@ -7,7 +7,7 @@ shell history or in a file:
     export MOBILITEIT_KEY="your-key"          # Linux / macOS
     set MOBILITEIT_KEY=your-key               # Windows cmd
 
-    python scripts/test_api.py search "Gare Centrale"
+    python scripts/test_api.py search "Gare Centrale"   # filters the full stop list locally
     python scripts/test_api.py nearby 49.6116 6.1319
     python scripts/test_api.py board 200405060
     python scripts/test_api.py board 300031019 --duration 120 --max 20
@@ -71,9 +71,9 @@ def main() -> None:
     a = ap.parse_args()
 
     if a.cmd == "search":
-        show_stops(call("location.name", {"input": a.text, "type": "S", "maxNo": 20}))
+        show_stops(call("location.name", {"input": a.text, "type": "SE", "maxNo": 20}))
     elif a.cmd == "nearby":
-        show_stops(call("location.nearbystops", {"originCoordLat": a.lat, "originCoordLong": a.lon, "r": a.r, "maxNo": 20, "type": "S"}))
+        show_stops(call("location.nearbystops", {"originCoordLat": a.lat, "originCoordLong": a.lon, "r": a.r, "maxNo": 20, "type": "SE"}))
     else:
         data = call("departureBoard", {"id": a.stop_id, "duration": a.duration, "maxJourneys": a.max})
         if data.get("errorCode"):
